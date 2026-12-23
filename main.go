@@ -17,16 +17,19 @@ import (
 	"golang.org/x/term"
 )
 
+var ansiEnabled = true
+
 func main() {
+	ansiEnabled = initANSI() && os.Getenv("NO_COLOR") == ""
 	clearScreen()
 
 	// ---------------------------------------------------------
 	// 1. CONNECTIVITY CHECK (WARNING ONLY)
 	// ---------------------------------------------------------
 	if isOnline() {
-		fmt.Println("\033[31m!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-		fmt.Println(" WARNING: INTERNET CONNECTION DETECTED!")
-		fmt.Println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\033[0m")
+		fmt.Println(color("31", "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"))
+		fmt.Println(color("31", " WARNING: INTERNET CONNECTION DETECTED!"))
+		fmt.Println(color("31", "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"))
 		fmt.Println("")
 		fmt.Println("This tool is designed for OFFLINE (air-gapped) environments.")
 		fmt.Println("Generating keys on an online machine increases risk.")
@@ -40,7 +43,7 @@ func main() {
 			return
 		}
 	} else {
-		fmt.Println("\033[32m✔ No internet connection detected (ideal).\033[0m")
+		fmt.Println(color("32", "✔ No internet connection detected (ideal)."))
 	}
 
 	time.Sleep(2 * time.Second)
@@ -167,7 +170,7 @@ func main() {
 
 	fmt.Println("\n----------------------------------------")
 	fmt.Println("RECEIVE ADDRESS (Native SegWit):")
-	fmt.Printf("\033[33m%s\033[0m\n", witnessAddr.EncodeAddress())
+	fmt.Println(color("33", witnessAddr.EncodeAddress()))
 	fmt.Println("----------------------------------------")
 
 	fmt.Printf("Master Fingerprint: %02x%02x%02x%02x\n",
@@ -214,5 +217,16 @@ func zeroize(b []byte) {
 }
 
 func clearScreen() {
+	if !ansiEnabled {
+		fmt.Println()
+		return
+	}
 	fmt.Print("\033[H\033[2J")
+}
+
+func color(code, s string) string {
+	if !ansiEnabled {
+		return s
+	}
+	return "\033[" + code + "m" + s + "\033[0m"
 }

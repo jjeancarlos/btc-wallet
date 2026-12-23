@@ -20,6 +20,9 @@ It strictly follows **BIP-39** (Mnemonic), **BIP-32** (HD Wallets), and **BIP-84
 > **Do not use older releases to generate wallets intended to hold real funds.**
 > Always use the latest release and verify signatures before execution.
 
+> 🪟 **Windows note (v1.1.1+)**
+> Windows console output is rendered correctly (ANSI/VT enabled when supported, with plain-text fallback / `NO_COLOR`).
+
 ---
 
 ## 🔒 Security Features
@@ -39,6 +42,9 @@ It strictly follows **BIP-39** (Mnemonic), **BIP-32** (HD Wallets), and **BIP-84
 * **Strong Entropy**  
   Uses **256-bit (32 bytes)** entropy generated via Go’s `crypto/rand`,
   backed by the operating system’s CSPRNG.
+
+* **Windows Console Compatibility**  
+  Enables ANSI/VT output on Windows when supported and falls back to plain text when not (or when `NO_COLOR` is set).
 
 * **Optional BIP-39 Passphrase Support**  
   Supports an additional BIP-39 passphrase to protect against physical seed exposure
